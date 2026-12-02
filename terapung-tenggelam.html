@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terapung atau Tenggelam?</title>
+<style>
+/* ===== KIT TAMPILAN (dipakai semua game) ===== */
+:root{
+  --p:#FF7A45; --a:#2EC4B6; --bg:#FFF6E9;
+  --pd:color-mix(in srgb,var(--p) 72%,#000);
+  --ad:color-mix(in srgb,var(--a) 72%,#000);
+  --ink:#2B2D42; --mut:#7A8199; --ok:#22B573; --no:#EF476F; --card:#fff; --r:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:"Nunito","Baloo 2","Segoe UI Rounded","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);user-select:none;-webkit-user-select:none;overflow-x:hidden}
+.bgdots{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--p) 16%,transparent) 0 110px,transparent 111px),
+   radial-gradient(circle at 92% 28%,color-mix(in srgb,var(--a) 14%,transparent) 0 80px,transparent 81px),
+   radial-gradient(circle at 80% 92%,color-mix(in srgb,var(--p) 12%,transparent) 0 150px,transparent 151px),
+   radial-gradient(circle at 6% 70%,color-mix(in srgb,var(--a) 12%,transparent) 0 60px,transparent 61px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px;max-width:760px;margin:0 auto}
+.brand,.pill{background:var(--card);padding:8px 14px;border-radius:999px;font-weight:900;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.brand b{color:var(--p)}
+.pill:empty{display:none}
+.wrap{max-width:760px;margin:0 auto;padding:10px 16px 20px}
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.06)}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:900;font-size:18px;color:#fff;background:var(--p);padding:14px 26px;border-radius:18px;box-shadow:0 6px 0 var(--pd);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pd)}
+.btn.alt{background:var(--a);box-shadow:0 6px 0 var(--ad)}
+.btn.ghost{background:#EEF0F5;color:var(--ink);box-shadow:0 6px 0 #D3D7E2}
+.btn:disabled{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.screen{display:none}
+.screen.on{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:28px 20px 26px}
+.hero .big{font-size:88px;line-height:1.1;margin-bottom:6px;display:inline-block;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.hero h1{font-size:32px;font-weight:900;line-height:1.15;margin-bottom:6px}
+.hero>p{color:var(--mut);font-weight:700;margin-bottom:18px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-6px 0 16px}
+.badges span{background:#F1F4FA;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:800;color:var(--ink)}
+.learn,.howto{border-radius:16px;padding:12px 14px;text-align:left;font-size:14px;font-weight:700;line-height:1.45;margin:0 auto 12px;max-width:440px}
+.learn{background:color-mix(in srgb,var(--a) 12%,#fff);border:2px dashed var(--a)}
+.learn b{color:var(--ad)}
+.howto{background:color-mix(in srgb,var(--p) 9%,#fff);border:2px dashed var(--p);margin-bottom:22px}
+.howto b{color:var(--pd)}
+.modal{position:fixed;inset:0;background:rgba(20,22,45,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.modal.on{display:flex}
+.modal .card{max-width:380px;width:100%;text-align:center;animation:pop .3s}
+.modal h2{font-size:28px;font-weight:900}
+.modal p{color:var(--mut);font-weight:700;margin:6px 0 18px;line-height:1.4}
+.e-icon{font-size:70px;line-height:1.1}
+.stars{font-size:42px;letter-spacing:6px;margin:6px 0}
+.toast{position:fixed;left:50%;top:16%;transform:translate(-50%,0) scale(.6);font-size:26px;font-weight:900;padding:12px 22px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.22s;z-index:90;text-align:center;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:95;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.pulse{animation:pulse .5s}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.foot{text-align:center;color:var(--mut);font-size:12px;font-weight:700;padding:10px 16px 22px}
+.q{font-size:22px;font-weight:900;text-align:center;margin:4px 0 14px;line-height:1.3}
+.sub{color:var(--mut);font-weight:700;text-align:center;font-size:14px}
+.progress{height:12px;background:#EEF0F5;border-radius:99px;overflow:hidden;margin:0 0 14px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--p));border-radius:99px;transition:width .4s}
+.fact{margin-top:14px;background:#FFFBEA;border:2px solid #FFE08A;border-radius:16px;padding:12px 14px;font-weight:700;font-size:14px;line-height:1.45;display:none}
+.fact.on{display:block;animation:pop .3s}
+.dragging{opacity:.25}
+.ghost-drag{transform:scale(1.12) rotate(-4deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));transition:none}
+.drop-hover{outline:4px dashed var(--a);outline-offset:3px}
+@media (max-width:420px){.hero h1{font-size:26px}.q{font-size:19px}.btn{font-size:16px;padding:13px 20px}}
+/* arcade */
+canvas.arena{display:block;margin:0 auto;border-radius:20px;touch-action:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.06)}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,54px);gap:6px;justify-content:center;margin:12px auto 0}
+.dpad button{border:0;border-radius:16px;background:var(--p);color:#fff;font-size:24px;font-weight:900;box-shadow:0 5px 0 var(--pd);touch-action:manipulation;cursor:pointer}
+.dpad button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pd)}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.choices .btn{padding:14px 8px;font-size:20px}
+.choices .btn.ok{background:var(--ok);box-shadow:0 6px 0 #178A55}
+.choices .btn.bad{background:var(--no);box-shadow:0 6px 0 #B82F50}
+</style>
+<style>
+.tank{position:relative;height:300px;border-radius:0 0 26px 26px;border:5px solid #9AD1E8;border-top:0;overflow:hidden;background:linear-gradient(#FFFFFF 0 30%,transparent 30%)}
+.water{position:absolute;left:0;right:0;top:30%;bottom:0;background:linear-gradient(#7FD1F2cc,#2E8BC0dd)}
+.water:before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:radial-gradient(circle at 10px 0,transparent 8px,#7FD1F2cc 9px) 0 0/20px 12px repeat-x}
+.sand{position:absolute;left:0;right:0;bottom:0;height:22px;background:#E9D8A6}
+.obj{position:absolute;font-size:44px;line-height:1;transform:translate(-50%,-50%);transition:top 1.4s cubic-bezier(.3,.9,.4,1);z-index:2}
+.obj.float{animation:bobw 2s ease-in-out infinite}
+@keyframes bobw{50%{margin-top:6px}}
+.bubbles{position:absolute;inset:0;pointer-events:none}
+.bub{position:absolute;width:8px;height:8px;border-radius:50%;border:2px solid #fff;opacity:.8;animation:up 1.4s ease-out forwards}
+@keyframes up{to{transform:translateY(-120px);opacity:0}}
+.item{text-align:center;margin:12px 0 6px}
+.item .big{font-size:64px;line-height:1.1;display:inline-block;animation:bob 2s ease-in-out infinite}
+.item .nm{font-weight:900;font-size:20px}
+.why{margin-top:12px;background:#EAF6FF;border:2px solid #BFE3FA;border-radius:16px;padding:12px 14px;font-weight:700;line-height:1.45;display:none}
+.why.on{display:block;animation:pop .3s}
+</style>
+</head>
+<body>
+<script>
+/* ╔════════════════════ EDIT DI SINI ════════════════════╗
+   apung: true = terapung, false = tenggelam
+   alasan: penjelasan singkat yang muncul setelah menjawab
+   ╚═══════════════════════════════════════════════════════╝ */
+const CONFIG = {
+  brand: "Liisa Education",
+  judul: "Terapung atau Tenggelam?",
+  subjudul: "Tebak dulu, lalu buktikan!",
+  ikon: "🛟",
+  usia: "5–10 tahun",
+  kategori: "Sains",
+  belajar: "Konsep terapung dan tenggelam, membuat dugaan (hipotesis) lalu membuktikannya, dan sifat benda (berat, berongga, bahan).",
+  caraMain: "Lihat bendanya, lalu tebak: terapung atau tenggelam? Benda akan dijatuhkan ke air untuk membuktikan tebakanmu!",
+  warnaUtama: "#0077B6",
+  warnaKedua: "#F4A261",
+  warnaLatar: "#EEF8FF",
+  efekSuara: true,
+  suaraBicara: true
+};
+const DATA = [
+  { ikon: "🪨", nama: "Batu", apung: false, alasan: "Batu padat dan berat untuk ukurannya, jadi tenggelam." },
+  { ikon: "🦆", nama: "Bebek karet", apung: true, alasan: "Bebek karet berongga dan berisi udara, jadi ringan dan terapung." },
+  { ikon: "🔑", nama: "Kunci besi", apung: false, alasan: "Kunci terbuat dari logam yang padat, jadi tenggelam walau kecil." },
+  { ikon: "🍎", nama: "Apel", apung: true, alasan: "Apel mengandung banyak rongga udara di dalamnya, jadi terapung." },
+  { ikon: "🥚", nama: "Telur", apung: false, alasan: "Telur segar tenggelam di air tawar. Coba di air garam, ia bisa terapung!" },
+  { ikon: "🧊", nama: "Es batu", apung: true, alasan: "Air yang membeku mengembang dan menjadi lebih ringan dari air, jadi es terapung." },
+  { ikon: "🪙", nama: "Koin", apung: false, alasan: "Koin dari logam padat, jadi tenggelam." },
+  { ikon: "🍂", nama: "Daun kering", apung: true, alasan: "Daun sangat tipis dan ringan, jadi terapung." },
+  { ikon: "🥄", nama: "Sendok logam", apung: false, alasan: "Sendok logam padat dan berat untuk ukurannya, jadi tenggelam." },
+  { ikon: "🍊", nama: "Jeruk (berkulit)", apung: true, alasan: "Kulit jeruk penuh gelembung udara kecil seperti pelampung!" },
+  { ikon: "🥔", nama: "Kentang", apung: false, alasan: "Kentang padat dan berat, jadi tenggelam di air biasa." },
+  { ikon: "✏️", nama: "Pensil kayu", apung: true, alasan: "Kayu lebih ringan daripada air, jadi pensil kayu terapung." }
+];
+</script>
+
+<main class="wrap" id="wrap">
+  <section class="screen" id="s-game">
+    <div class="progress" id="prog"><i></i></div>
+    <div class="card">
+      <div class="tank" id="tank"><div class="water"></div><div class="sand"></div><div class="bubbles" id="bub"></div></div>
+      <div class="item"><div class="big" id="big"></div><div class="nm" id="nm"></div></div>
+      <div class="choices" id="ch">
+        <button class="btn alt" data-v="1">🛟 Terapung</button>
+        <button class="btn" data-v="0">⚓ Tenggelam</button>
+      </div>
+      <div class="why" id="why"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== KIT MESIN (dipakai semua game) — tidak perlu diedit ===== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+(function setupKit(){
+  const C = CONFIG, root = document.documentElement.style;
+  if (C.warnaUtama) root.setProperty('--p', C.warnaUtama);
+  if (C.warnaKedua) root.setProperty('--a', C.warnaKedua);
+  if (C.warnaLatar) root.setProperty('--bg', C.warnaLatar);
+  document.title = C.judul + ' | ' + C.brand;
+
+  document.body.insertAdjacentHTML('afterbegin',
+    `<div class="bgdots"></div><header class="top"><div class="brand">🎮 <b>${C.brand}</b></div><div class="pill" id="hud"></div></header>`);
+  $('#wrap').insertAdjacentHTML('afterbegin',
+    `<section class="screen on" id="s-start"><div class="card hero">
+      <div class="big">${C.ikon}</div><h1>${C.judul}</h1><p>${C.subjudul}</p>
+      <div class="badges">${C.usia ? `<span>👶 ${C.usia}</span>` : ''}${C.kategori ? `<span>📚 ${C.kategori}</span>` : ''}</div>
+      <div class="learn"><b>🎯 Yang dipelajari:</b> ${C.belajar}</div>
+      <div class="howto"><b>🕹️ Cara main:</b> ${C.caraMain}</div>
+      <button class="btn" id="b-start">Main Sekarang ▶</button></div></section>`);
+  document.body.insertAdjacentHTML('beforeend',
+    `<div class="modal" id="m-end"><div class="card"><div class="e-icon" id="e-icon">🏆</div><h2 id="e-title"></h2>
+      <div class="stars" id="e-stars"></div><p id="e-msg"></p>
+      <div class="row"><button class="btn" id="b-again">Main Lagi 🔁</button><button class="btn ghost" id="b-home">Menu</button></div></div></div>
+     <div class="toast" id="toast"></div><footer class="foot">© ${new Date().getFullYear()} ${C.brand}</footer>`);
+
+  $('#b-start').onclick = () => { sfx.tap(); show('s-game'); startGame(); };
+  $('#b-again').onclick = () => { sfx.tap(); show('s-game'); startGame(); };
+  $('#b-home').onclick = () => { sfx.tap(); hud(''); show('s-start'); };
+})();
+
+/* ---------- Suara (Web Audio, tanpa file mp3) ---------- */
+let _ac;
+function tone(freq, dur, type = 'sine', vol = .18, delay = 0){
+  if (CONFIG.efekSuara === false) return;
+  try{
+    _ac = _ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = _ac.currentTime + delay, o = _ac.createOscillator(), g = _ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(_ac.destination); o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+const sfx = {
+  tap(){ tone(540, .06, 'square', .05); },
+  ok(){ tone(660, .14, 'triangle'); tone(990, .24, 'triangle', .18, .1); },
+  no(){ tone(200, .22, 'sawtooth', .09); tone(150, .28, 'sawtooth', .08, .12); },
+  pop(){ tone(880, .08, 'sine', .15); tone(1320, .06, 'sine', .1, .05); },
+  coin(){ tone(1200, .07, 'square', .06); tone(1600, .12, 'square', .06, .07); },
+  win(){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .3, 'triangle', .16, i * .11)); },
+};
+
+/* ---------- Suara bicara (Text-to-Speech bawaan HP) ---------- */
+function speak(text, lang = 'id-ID', rate = .9){
+  if (CONFIG.suaraBicara === false || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = rate; u.pitch = 1.1;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- Tampilan ---------- */
+function show(id){ $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); $('#m-end').classList.remove('on'); scrollTo(0, 0); }
+function hud(html){ $('#hud').innerHTML = html; }
+function toast(text, color){
+  const el = $('#toast'); el.innerHTML = text; el.style.color = color || 'var(--ink)';
+  el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1000);
+}
+function flash(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function confetti(n = 90){
+  const cs = ['#FF7A45', '#2EC4B6', '#FFD166', '#EF476F', '#7B61FF', '#22B573'];
+  for (let i = 0; i < n; i++){
+    const d = document.createElement('div'); d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = cs[i % cs.length];
+    d.style.animationDuration = 2 + Math.random() * 2 + 's'; d.style.animationDelay = Math.random() * .6 + 's';
+    d.style.borderRadius = Math.random() > .5 ? '50%' : '3px';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4800);
+  }
+}
+function endGame(score, max, msg, icon){
+  const r = max ? score / max : 0, st = r >= .9 ? 3 : r >= .6 ? 2 : r > 0 ? 1 : 0;
+  $('#e-icon').textContent = icon || (st === 3 ? '🏆' : st === 2 ? '🥈' : '💪');
+  $('#e-stars').textContent = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+  $('#e-title').textContent = st === 3 ? 'Luar Biasa!' : st === 2 ? 'Hebat!' : 'Ayo Coba Lagi!';
+  $('#e-msg').innerHTML = msg || `Skor kamu <b>${score}</b> dari <b>${max}</b>`;
+  setTimeout(() => { $('#m-end').classList.add('on'); if (st >= 2){ sfx.win(); confetti(); } }, 350);
+}
+function setProgress(el, done, total){ el.firstElementChild.style.width = (done / total * 100) + '%'; }
+
+/* ---------- Util ---------- */
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
+
+/* ---------- Drag & drop (HP + komputer) ----------
+   drag(el, { target: '.selector', onDrop(el, target), onMiss(el), enabled() }) */
+function drag(el, opt){
+  el.style.touchAction = 'none';
+  el.addEventListener('pointerdown', e => {
+    if (opt.enabled && !opt.enabled(el)) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+    const g = el.cloneNode(true); g.classList.add('ghost-drag');
+    Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 100, pointerEvents: 'none' });
+    document.body.appendChild(g); el.classList.add('dragging'); sfx.tap();
+    const find = ev => document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x.matches && x.matches(opt.target));
+    const clear = () => $$('.drop-hover').forEach(d => d.classList.remove('drop-hover'));
+    const mv = ev => { g.style.left = ev.clientX - ox + 'px'; g.style.top = ev.clientY - oy + 'px'; clear(); const t = find(ev); if (t) t.classList.add('drop-hover'); };
+    const up = ev => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      const t = ev.type === 'pointerup' ? find(ev) : null; clear(); g.remove(); el.classList.remove('dragging');
+      if (t) opt.onDrop(el, t); else if (opt.onMiss) opt.onMiss(el);
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+}
+
+/* ---------- Game arcade: canvas, geser, tombol arah ---------- */
+function playing(){ return $('#s-game').classList.contains('on') && !$('#m-end').classList.contains('on'); }
+function fitCanvas(cv, ratio = 1.25, maxW = 520, reserve = 210){
+  const pe = cv.parentElement, ps = getComputedStyle(pe);
+  const w = Math.floor(Math.min((pe.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)) || 320, maxW));
+  const h = Math.round(Math.max(260, Math.min(w * ratio, innerHeight - reserve)));
+  const d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const cx = cv.getContext('2d'); cx.setTransform(d, 0, 0, d, 0, 0);
+  return { W: w, H: h, cx };
+}
+function swipe(el, fn){
+  let sx = null, sy = null;
+  el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  el.addEventListener('pointerup', e => {
+    if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    fn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+  });
+}
+function keys(fn){
+  addEventListener('keydown', e => {
+    const k = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' }[e.key];
+    if (k && playing()){ e.preventDefault(); fn(k); }
+  });
+}
+function dpad(el, fn){
+  el.classList.add('dpad');
+  el.innerHTML = '<i></i><button data-k="U">▲</button><i></i><button data-k="L">◀</button><i></i><button data-k="R">▶</button><i></i><button data-k="D">▼</button><i></i>';
+  el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); fn(b.dataset.k); flash(b, 'pulse'); }));
+}
+const hati = (n, max) => '❤️'.repeat(Math.max(0, n)) + '🤍'.repeat(Math.max(0, max - n));
+</script>
+<script>
+let i, score, lock, list;
+function startGame(){ i = 0; score = 0; list = shuffle(DATA); $$('#tank .obj').forEach(o => o.remove()); next(); }
+function next(){
+  setProgress($('#prog'), i, list.length);
+  $('#why').classList.remove('on');
+  if (i >= list.length) return endGame(score, list.length, `Tebakanmu benar <b>${score}</b> dari ${list.length}. Ilmuwan cilik!`, '🔬');
+  const b = list[i]; lock = false;
+  $('#big').textContent = b.ikon; $('#nm').textContent = b.nama; $('#ch').style.visibility = '';
+  hud(`🔬 ${i + 1}/${list.length} · ✅ ${score}`); speak(`${b.nama}. Terapung atau tenggelam?`);
+}
+$$('#ch .btn').forEach(btn => btn.onclick = () => {
+  if (lock) return; lock = true;
+  const b = list[i], tebak = btn.dataset.v === '1', ok = tebak === b.apung;
+  $('#ch').style.visibility = 'hidden'; $('#big').textContent = '';
+  const lama = $$('#tank .obj'); if (lama.length > 5) lama[0].remove();
+  const o = document.createElement('div'); o.className = 'obj'; o.textContent = b.ikon;
+  const x = 10 + (i % 6) * 16 + rand(-3, 3); o.style.left = x + '%'; o.style.top = '8%';
+  $('#tank').appendChild(o);
+  setTimeout(() => { o.style.top = b.apung ? '31%' : (86 - (i % 2) * 7) + '%'; }, 40);
+  setTimeout(() => {
+    sfx.pop(); for (let k = 0; k < 6; k++){ const s = document.createElement('div'); s.className = 'bub'; s.style.left = x + rand(-4, 4) + '%'; s.style.top = (b.apung ? 34 : 70) + '%'; s.style.animationDelay = k * .12 + 's'; $('#bub').appendChild(s); setTimeout(() => s.remove(), 2200); }
+  }, 450);
+  setTimeout(() => {
+    if (b.apung) o.classList.add('float');
+    if (ok){ score++; sfx.ok(); toast(b.apung ? '🛟 Terapung! Tebakanmu benar' : '⚓ Tenggelam! Tebakanmu benar', 'var(--ok)'); }
+    else { sfx.no(); toast(b.apung ? 'Ternyata terapung!' : 'Ternyata tenggelam!', 'var(--no)'); }
+    $('#why').innerHTML = `💡 ${b.alasan}<div class="row" style="margin-top:10px"><button class="btn" id="go">Lanjut ▶</button></div>`;
+    $('#why').classList.add('on'); speak(b.alasan);
+    $('#go').onclick = () => { sfx.tap(); i++; next(); };
+    hud(`🔬 ${i + 1}/${list.length} · ✅ ${score}`);
+  }, 1500);
+});
+</script>
+</body>
+</html>
